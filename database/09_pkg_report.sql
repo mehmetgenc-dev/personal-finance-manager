@@ -28,13 +28,16 @@ CREATE OR REPLACE PACKAGE pkg_report AS
         p_currency_code IN VARCHAR2 DEFAULT 'TRY'
     ) RETURN SYS_REFCURSOR;
 
-    -- Account statement with opening balance and running balance per row.
-    FUNCTION get_account_statement (
-        p_user_id    IN NUMBER,
-        p_account_id IN NUMBER,
-        p_date_from  IN DATE,
-        p_date_to    IN DATE
-    ) RETURN SYS_REFCURSOR;
+    -- Account statement: opening balance (OUT) and lines with a running balance.
+    -- A procedure, so the opening balance is returned even when there are no lines.
+    PROCEDURE get_account_statement (
+        p_user_id          IN  NUMBER,
+        p_account_id       IN  NUMBER,
+        p_date_from        IN  DATE,
+        p_date_to          IN  DATE,
+        o_opening_balance  OUT NUMBER,
+        o_lines            OUT SYS_REFCURSOR
+    );
 
 END pkg_report;
 /
@@ -148,17 +151,22 @@ CREATE OR REPLACE PACKAGE BODY pkg_report AS
         RETURN v_rc;
     END get_category_breakdown;
 
-    FUNCTION get_account_statement (
-        p_user_id    IN NUMBER,
-        p_account_id IN NUMBER,
-        p_date_from  IN DATE,
-        p_date_to    IN DATE
-    ) RETURN SYS_REFCURSOR IS
-        v_rc        SYS_REFCURSOR;
-        v_balance   accounts.balance%TYPE;
-        v_moves     NUMBER;
-        v_opening   NUMBER;
+    PROCEDURE get_account_statement (
+        p_user_id          IN  NUMBER,
+        p_account_id       IN  NUMBER,
+        p_date_from        IN  DATE,
+        p_date_to          IN  DATE,
+        o_opening_balance  OUT NUMBER,
+        o_lines            OUT SYS_REFCURSOR
+    ) IS
+        v_balance accounts.balance%TYPE;
+        v_moves   NUMBER;
     BEGIN
+        IF p_date_from IS NULL OR p_date_to IS NULL OR p_date_from > p_date_to THEN
+            pkg_errors.raise_error(pkg_errors.c_invalid_argument,
+                'A valid date range is required.');
+        END IF;
+
         BEGIN
             SELECT balance
               INTO v_balance
@@ -180,17 +188,16 @@ CREATE OR REPLACE PACKAGE BODY pkg_report AS
            AND status     = 'POSTED'
            AND txn_date  >= TRUNC(p_date_from);
 
-        v_opening := v_balance - v_moves;
+        o_opening_balance := v_balance - v_moves;
 
-        OPEN v_rc FOR
-            SELECT v_opening AS opening_balance,
-                   x.transaction_id,
+        OPEN o_lines FOR
+            SELECT x.transaction_id,
                    x.txn_date,
                    x.txn_type,
                    x.category_name,
                    x.description,
                    x.signed_amount,
-                   v_opening + SUM(x.signed_amount)
+                   o_opening_balance + SUM(x.signed_amount)
                                  OVER (ORDER BY x.txn_date, x.transaction_id
                                        ROWS UNBOUNDED PRECEDING) AS running_balance
               FROM (SELECT t.transaction_id,
@@ -206,7 +213,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_report AS
                        AND t.status     = 'POSTED'
                        AND t.txn_date BETWEEN TRUNC(p_date_from) AND TRUNC(p_date_to)) x
              ORDER BY x.txn_date, x.transaction_id;
-        RETURN v_rc;
     END get_account_statement;
 
 END pkg_report;
