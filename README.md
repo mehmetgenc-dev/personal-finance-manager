@@ -42,15 +42,13 @@ docker compose up -d
 docker compose ps           # wait until the status is "healthy"
 ```
 
-### 2. Verify the connection
+### 2. Create the schema and demo data
 ```bash
-# bash / Git Bash
-docker exec -i pfm-oracle sqlplus -s FINANCE_APP/<APP_USER_PASSWORD>@FREEPDB1 < database/00_smoke_test.sql
+docker exec -it pfm-oracle sqlplus FINANCE_APP/<APP_USER_PASSWORD>@FREEPDB1 @/database/install.sql
 ```
-```powershell
-# PowerShell
-Get-Content database/00_smoke_test.sql | docker exec -i pfm-oracle sqlplus -s FINANCE_APP/<APP_USER_PASSWORD>@FREEPDB1
-```
+This creates all tables and PL/SQL packages and loads a demo user with ~4 months of sample data.
+To start over: run `@/database/99_drop_all.sql`, then `install.sql` again.
+See [database/README.md](database/README.md) for the ER diagram, packages and error codes.
 
 | Setting | Value |
 |---|---|
@@ -62,7 +60,7 @@ Get-Content database/00_smoke_test.sql | docker exec -i pfm-oracle sqlplus -s FI
 ## 🗺️ Roadmap
 
 - [x] Project setup (repository, license, Docker database)
-- [ ] Database schema & PL/SQL packages
+- [x] Database schema & PL/SQL packages
 - [ ] Data Access Layer (ODP.NET)
 - [ ] Business Layer & unit tests
 - [ ] REST API with Swagger
