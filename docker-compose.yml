@@ -16,6 +16,7 @@ services:
       APP_USER_PASSWORD: ${APP_USER_PASSWORD}
     volumes:
       - oracle-data:/opt/oracle/oradata
+      - ./database:/database:ro   # SQL scripts for install.sql (see README)
     healthcheck:
       test: ["CMD", "healthcheck.sh"]
       interval: 10s

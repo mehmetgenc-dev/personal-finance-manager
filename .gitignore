@@ -115,6 +115,8 @@ pnpm-debug.log*
 .env.*
 !.env.example
 **/ConnectionStrings.config
+*.runsettings
+!*.runsettings.example
 !**/ConnectionStrings.example.config
 
 # ===========================================================

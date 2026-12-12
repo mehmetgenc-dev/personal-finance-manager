@@ -46,7 +46,8 @@ DECLARE
     BEGIN
         SELECT category_id INTO v_cat_id
           FROM categories
-         WHERE user_id IS NULL AND category_name = p_name;
+         WHERE (user_id IS NULL OR user_id = v_user_id)   -- system or demo user's own
+           AND category_name = p_name;
         RETURN v_cat_id;
     END cat;
 

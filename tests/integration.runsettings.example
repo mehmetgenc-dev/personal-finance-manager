@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copy this file to "integration.runsettings" (git-ignored) and set your password.
+  Visual Studio: Test > Configure Run Settings > Select Solution Wide runsettings File
+  CLI:           dotnet test -s tests/integration.runsettings
+-->
+<RunSettings>
+  <RunConfiguration>
+    <EnvironmentVariables>
+      <PFM_DB_CONNECTION>User Id=FINANCE_APP;Password=ChangeMe_App123;Data Source=localhost:1521/FREEPDB1</PFM_DB_CONNECTION>
+    </EnvironmentVariables>
+  </RunConfiguration>
+</RunSettings>

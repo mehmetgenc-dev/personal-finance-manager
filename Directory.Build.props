@@ -1,0 +1,15 @@
+<Project>
+  <!-- Shared settings for every project in the solution -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <Authors>Mehmet Genç</Authors>
+    <Company>Mehmet Genç</Company>
+    <Product>Personal Finance Manager</Product>
+    <Copyright>Copyright © 2026 Mehmet Genç</Copyright>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Missing XML comments are not errors -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>
