@@ -61,8 +61,8 @@ See [database/README.md](database/README.md) for the ER diagram, packages and er
 
 - [x] Project setup (repository, license, Docker database)
 - [x] Database schema & PL/SQL packages
-- [ ] Data Access Layer (ODP.NET)
-- [ ] Business Layer & unit tests
+- [x] Data Access Layer (ODP.NET)
+- [x] Business Layer & unit tests (validation, budget alerts, time deposit & savings calculator)
 - [ ] REST API with Swagger
 - [ ] React + TypeScript client
 - [ ] CI pipeline & screenshots

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Oracle.ManagedDataAccess.Client;
 using PersonalFinance.DAL.Infrastructure;
-using PersonalFinance.DAL.Interfaces;
+using PersonalFinance.Entities.Interfaces;
 using PersonalFinance.Entities.Enums;
 using PersonalFinance.Entities.Models;
 using PersonalFinance.Entities.Requests;

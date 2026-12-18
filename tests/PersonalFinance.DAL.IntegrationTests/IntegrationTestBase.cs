@@ -3,7 +3,7 @@ using System.Linq;
 using NUnit.Framework;
 using Oracle.ManagedDataAccess.Client;
 using PersonalFinance.DAL.Infrastructure;
-using PersonalFinance.DAL.Interfaces;
+using PersonalFinance.Entities.Interfaces;
 using PersonalFinance.Entities.Models;
 
 namespace PersonalFinance.DAL.IntegrationTests

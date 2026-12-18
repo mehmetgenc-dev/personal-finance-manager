@@ -139,6 +139,30 @@ namespace PersonalFinance.Entities.Models
         public IReadOnlyList<StatementLine> Lines { get; set; }
     }
 
+    /// <summary>Outcome of posting an income or expense.</summary>
+    public class PostTransactionResult
+    {
+        public long TransactionId { get; set; }
+
+        /// <summary>
+        /// Set when an expense brings its category budget to WARNING or EXCEEDED.
+        /// The transaction is saved either way; this is information for the user.
+        /// </summary>
+        public BudgetAlert BudgetAlert { get; set; }
+    }
+
+    public class BudgetAlert
+    {
+        public long BudgetId { get; set; }
+        public long CategoryId { get; set; }
+        public string CategoryName { get; set; }
+        public BudgetStatus Status { get; set; }
+        public decimal LimitAmount { get; set; }
+        public decimal SpentAmount { get; set; }
+        public decimal UsagePercent { get; set; }
+        public string Message { get; set; }
+    }
+
     public class PagedResult<T>
     {
         public PagedResult(IReadOnlyList<T> items, int totalCount, int page, int pageSize)

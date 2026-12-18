@@ -1,7 +1,7 @@
 using System;
 using System.Data;
 using Oracle.ManagedDataAccess.Client;
-using PersonalFinance.DAL.Interfaces;
+using PersonalFinance.Entities.Interfaces;
 using PersonalFinance.DAL.Repositories;
 
 namespace PersonalFinance.DAL.Infrastructure

@@ -4,7 +4,7 @@ using PersonalFinance.Entities.Enums;
 using PersonalFinance.Entities.Models;
 using PersonalFinance.Entities.Requests;
 
-namespace PersonalFinance.DAL.Interfaces
+namespace PersonalFinance.Entities.Interfaces
 {
     /// <summary>
     /// A database transaction spanning one business operation.

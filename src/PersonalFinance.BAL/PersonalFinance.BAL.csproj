@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Business layer. Depends only on Entities (models + repository interfaces), never on the DAL. -->
+  <PropertyGroup>
+    <RootNamespace>PersonalFinance.BAL</RootNamespace>
+    <AssemblyName>PersonalFinance.BAL</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PersonalFinance.Entities\PersonalFinance.Entities.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PersonalFinance.BAL.Tests" />
+  </ItemGroup>
+
+</Project>
