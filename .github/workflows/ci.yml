@@ -1,0 +1,119 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Back end (.NET Framework 4.8)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v3
+
+      - name: Build (restore + compile)
+        run: msbuild PersonalFinance.slnx -restore -p:RestorePackagesConfig=true -p:Configuration=Release -m -v:minimal -nologo
+
+      - name: Business layer tests
+        run: dotnet test tests/PersonalFinance.BAL.Tests -c Release --no-build --logger "trx;LogFileName=bal.trx" --results-directory TestResults
+
+      - name: API tests (HTTP pipeline in memory)
+        run: dotnet test tests/PersonalFinance.Api.Tests -c Release --no-build --logger "trx;LogFileName=api.trx" --results-directory TestResults
+
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-test-results
+          path: TestResults/*.trx
+          if-no-files-found: ignore
+
+  database:
+    name: Database (Oracle Free, PL/SQL)
+    runs-on: ubuntu-latest
+    env:
+      # Throwaway passwords for the CI container only; it is deleted with the runner.
+      ORACLE_PASSWORD: CiAdmin_${{ github.run_id }}
+      APP_USER: FINANCE_APP
+      APP_USER_PASSWORD: CiApp_${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Start Oracle Database Free
+        run: |
+          docker run -d --name pfm-oracle \
+            -e ORACLE_PASSWORD -e APP_USER -e APP_USER_PASSWORD \
+            -v "$GITHUB_WORKSPACE/database:/database:ro" \
+            gvenzl/oracle-free:slim-faststart
+          for i in $(seq 1 60); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' pfm-oracle)
+            echo "Health: $status"
+            [ "$status" = "healthy" ] && exit 0
+            sleep 5
+          done
+          docker logs pfm-oracle
+          exit 1
+
+      - name: Install schema, packages and demo data
+        run: docker exec pfm-oracle sqlplus -s -L "$APP_USER/$APP_USER_PASSWORD@FREEPDB1" @/database/install.sql
+
+      - name: Check the demo data and the PL/SQL API
+        run: |
+          docker exec -i pfm-oracle sqlplus -s -L "$APP_USER/$APP_USER_PASSWORD@FREEPDB1" <<'SQL'
+          WHENEVER SQLERROR EXIT SQL.SQLCODE
+          SET SERVEROUTPUT ON
+          DECLARE
+              v_users        PLS_INTEGER;
+              v_transactions PLS_INTEGER;
+              v_invalid      PLS_INTEGER;
+          BEGIN
+              SELECT COUNT(*) INTO v_users FROM users WHERE email = 'demo@example.com';
+              SELECT COUNT(*) INTO v_transactions FROM transactions;
+              SELECT COUNT(*) INTO v_invalid FROM user_objects WHERE status <> 'VALID';
+              DBMS_OUTPUT.PUT_LINE('demo users: ' || v_users || ', transactions: ' || v_transactions
+                                   || ', invalid objects: ' || v_invalid);
+              IF v_users <> 1 OR v_transactions = 0 OR v_invalid > 0 THEN
+                  RAISE_APPLICATION_ERROR(-20998, 'Database check failed.');
+              END IF;
+          END;
+          /
+          EXIT
+          SQL
+
+      - name: Drop everything and install again
+        run: |
+          docker exec pfm-oracle sqlplus -s -L "$APP_USER/$APP_USER_PASSWORD@FREEPDB1" @/database/99_drop_all.sql
+          docker exec pfm-oracle sqlplus -s -L "$APP_USER/$APP_USER_PASSWORD@FREEPDB1" @/database/install.sql
+
+  client:
+    name: Client (React + TypeScript)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
