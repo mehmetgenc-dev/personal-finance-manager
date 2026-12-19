@@ -36,6 +36,7 @@ namespace PersonalFinance.DAL.Infrastructure
         private IBudgetRepository _budgets;
         private ISavingsGoalRepository _savingsGoals;
         private IReportRepository _reports;
+        private IUserRepository _users;
 
         public OracleUnitOfWork(IConnectionFactory connectionFactory)
         {
@@ -68,6 +69,7 @@ namespace PersonalFinance.DAL.Infrastructure
         public IBudgetRepository Budgets => _budgets ?? (_budgets = new BudgetRepository(this));
         public ISavingsGoalRepository SavingsGoals => _savingsGoals ?? (_savingsGoals = new SavingsGoalRepository(this));
         public IReportRepository Reports => _reports ?? (_reports = new ReportRepository(this));
+        public IUserRepository Users => _users ?? (_users = new UserRepository(this));
 
         public void Commit()
         {

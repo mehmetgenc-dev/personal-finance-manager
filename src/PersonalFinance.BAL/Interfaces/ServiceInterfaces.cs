@@ -70,6 +70,12 @@ namespace PersonalFinance.BAL.Interfaces
         AccountStatement GetAccountStatement(long userId, long accountId, DateTime dateFrom, DateTime dateTo);
     }
 
+    public interface IUserService
+    {
+        /// <returns>The user id, or null if no user has this e-mail address.</returns>
+        long? FindIdByEmail(string email);
+    }
+
     /// <summary>Pure calculations, no database access.</summary>
     public interface IDepositCalculator
     {

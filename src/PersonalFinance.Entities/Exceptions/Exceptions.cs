@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace PersonalFinance.Entities.Exceptions
 {
@@ -28,6 +28,11 @@ namespace PersonalFinance.Entities.Exceptions
         public const string ConcurrencyConflict = "CONCURRENCY_CONFLICT";
         public const string DatabaseUnavailable = "DATABASE_UNAVAILABLE";
         public const string DatabaseError = "DATABASE_ERROR";
+
+        public const string Unauthorized = "UNAUTHORIZED";
+        public const string InvalidRequest = "INVALID_REQUEST";
+        public const string InternalError = "INTERNAL_ERROR";
+        public const string RouteNotFound = "ROUTE_NOT_FOUND";
     }
 
 
@@ -48,6 +53,13 @@ namespace PersonalFinance.Entities.Exceptions
     {
         public NotFoundException(string errorCode, string message, Exception innerException = null)
             : base(errorCode, message, innerException) { }
+    }
+
+    /// <summary>The caller could not be identified. HTTP 401.</summary>
+    public class UnauthorizedException : PersonalFinanceException
+    {
+        public UnauthorizedException(string message, Exception innerException = null)
+            : base(ErrorCodes.Unauthorized, message, innerException) { }
     }
 
     /// <summary>The input is invalid. HTTP 400.</summary>

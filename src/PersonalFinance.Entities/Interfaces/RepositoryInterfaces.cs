@@ -18,6 +18,7 @@ namespace PersonalFinance.Entities.Interfaces
         IBudgetRepository Budgets { get; }
         ISavingsGoalRepository SavingsGoals { get; }
         IReportRepository Reports { get; }
+        IUserRepository Users { get; }
 
         void Commit();
         void Rollback();
@@ -26,6 +27,13 @@ namespace PersonalFinance.Entities.Interfaces
     public interface IUnitOfWorkFactory
     {
         IUnitOfWork Create();
+    }
+
+    /// <summary>USERS table (read-only lookups).</summary>
+    public interface IUserRepository
+    {
+        /// <returns>The user id, or null if no user has this e-mail address.</returns>
+        long? FindIdByEmail(string email);
     }
 
     /// <summary>PKG_ACCOUNT</summary>

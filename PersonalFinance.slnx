@@ -3,11 +3,13 @@
     <File Path="Directory.Build.props" />
   </Folder>
   <Folder Name="/src/">
+    <Project Path="src/PersonalFinance.Api/PersonalFinance.Api.csproj" />
     <Project Path="src/PersonalFinance.BAL/PersonalFinance.BAL.csproj" />
     <Project Path="src/PersonalFinance.DAL/PersonalFinance.DAL.csproj" Id="1b4cac90-2cb4-4783-8e6c-7f5e41a6b37d" />
     <Project Path="src/PersonalFinance.Entities/PersonalFinance.Entities.csproj" Id="32447e18-b839-4ee7-9176-12452a0bab90" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/PersonalFinance.Api.Tests/PersonalFinance.Api.Tests.csproj" />
     <Project Path="tests/PersonalFinance.BAL.Tests/PersonalFinance.BAL.Tests.csproj" />
     <Project Path="tests/PersonalFinance.DAL.IntegrationTests/PersonalFinance.DAL.IntegrationTests.csproj" Id="cae5aa30-094f-47c2-a5d1-9e1c5cb46638" />
   </Folder>
