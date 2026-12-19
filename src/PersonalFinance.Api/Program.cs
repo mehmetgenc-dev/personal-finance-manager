@@ -14,12 +14,10 @@ namespace PersonalFinance.Api
             Trace.Listeners.Add(new ConsoleTraceListener(useErrorStream: true));
             var settings = ApiSettings.Load();
 
-            if (string.IsNullOrWhiteSpace(settings.ConnectionString))
+            var problem = settings.Validate();
+            if (problem != null)
             {
-                Console.Error.WriteLine("No database connection string. Set the " + ApiSettings.ConnectionVariable
-                    + " environment variable, e.g.:");
-                Console.Error.WriteLine("  $env:" + ApiSettings.ConnectionVariable
-                    + " = \"User Id=FINANCE_APP;Password=...;Data Source=localhost:1521/FREEPDB1\"");
+                Console.Error.WriteLine(problem);
                 return 1;
             }
 

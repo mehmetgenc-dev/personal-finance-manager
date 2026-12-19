@@ -1,27 +1,31 @@
-using System.Net.Http;
+using System.Globalization;
+using System.Security.Claims;
 using System.Web.Http;
-using PersonalFinance.Api.Infrastructure;
+using PersonalFinance.Api.Security;
+using PersonalFinance.Entities.Exceptions;
 
 namespace PersonalFinance.Api.Controllers
 {
+    /// <summary>
+    /// Base class for endpoints that act on behalf of the logged-in user.
+    /// Authentication itself is global (<see cref="ApiAuthorizeAttribute"/>).
+    /// </summary>
     public abstract class ApiControllerBase : ApiController
     {
-        private const string UserIdKey = "pfm.userId";
-
-        /// <summary>Id of the user making the request (resolved once per request).</summary>
+        /// <summary>Id of the user in the access token ("sub" claim).</summary>
         protected long UserId
         {
             get
             {
-                object cached;
-                if (Request.Properties.TryGetValue(UserIdKey, out cached))
+                var value = (User as ClaimsPrincipal)?.FindFirst(TokenClaims.UserId)?.Value;
+
+                long id;
+                if (!long.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out id) || id <= 0)
                 {
-                    return (long)cached;
+                    // Only reachable if an action is [AllowAnonymous] but still asks for the user
+                    throw new UnauthorizedException("Authentication is required.");
                 }
 
-                var resolver = (IUserResolver)Request.GetDependencyScope().GetService(typeof(IUserResolver));
-                var id = resolver.Resolve(Request);
-                Request.Properties[UserIdKey] = id;
                 return id;
             }
         }

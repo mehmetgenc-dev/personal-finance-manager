@@ -1,5 +1,6 @@
 using System;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Threading.Tasks;
 using Autofac;
@@ -8,18 +9,23 @@ using Moq;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using PersonalFinance.Api.Configuration;
+using PersonalFinance.Api.Security;
 using PersonalFinance.BAL.Infrastructure;
 using PersonalFinance.BAL.Interfaces;
+using PersonalFinance.Entities.Models;
 
 namespace PersonalFinance.Api.Tests
 {
     /// <summary>
     /// Starts the real Web API pipeline in memory for every test.
     /// All services are Moq mocks, so no database is involved.
+    /// <see cref="Client"/> sends a valid access token for <see cref="DemoUserId"/>;
+    /// <see cref="CreateAnonymousClient"/> sends none.
     /// </summary>
     public abstract class ApiTestBase
     {
         public const long DemoUserId = 22;
+        public const string JwtSecret = "unit-test-signing-key-0123456789-abcdefghij";
         public const string AllowedOrigin = "http://localhost:5173";
         public static readonly DateTime Today = new DateTime(2026, 6, 15);
 
@@ -32,10 +38,11 @@ namespace PersonalFinance.Api.Tests
         protected Mock<IBudgetService> Budgets { get; private set; }
         protected Mock<ISavingsGoalService> Goals { get; private set; }
         protected Mock<IReportService> Reports { get; private set; }
-        protected Mock<IUserService> Users { get; private set; }
+        protected Mock<IAuthService> Auth { get; private set; }
         protected Mock<IDepositCalculator> Calculator { get; private set; }
 
         protected ApiSettings Settings { get; private set; }
+        protected JwtTokenService Tokens { get; private set; }
 
         [SetUp]
         public void StartServer()
@@ -46,11 +53,16 @@ namespace PersonalFinance.Api.Tests
             Budgets = new Mock<IBudgetService>();
             Goals = new Mock<ISavingsGoalService>();
             Reports = new Mock<IReportService>();
-            Users = new Mock<IUserService>();
+            Auth = new Mock<IAuthService>();
             Calculator = new Mock<IDepositCalculator>();
 
-            Settings = new ApiSettings { ConnectionString = null, CorsOrigins = new[] { AllowedOrigin } };
-            Users.Setup(u => u.FindIdByEmail(Settings.DemoUserEmail)).Returns(DemoUserId);
+            Settings = new ApiSettings
+            {
+                ConnectionString = null,
+                CorsOrigins = new[] { AllowedOrigin },
+                JwtSecret = JwtSecret
+            };
+            Tokens = new JwtTokenService(Settings);
 
             Server = TestServer.Create(app => Startup.Configure(app, Settings, builder =>
             {
@@ -60,11 +72,24 @@ namespace PersonalFinance.Api.Tests
                 builder.RegisterInstance(Budgets.Object).As<IBudgetService>();
                 builder.RegisterInstance(Goals.Object).As<ISavingsGoalService>();
                 builder.RegisterInstance(Reports.Object).As<IReportService>();
-                builder.RegisterInstance(Users.Object).As<IUserService>();
+                builder.RegisterInstance(Auth.Object).As<IAuthService>();
                 builder.RegisterInstance(Calculator.Object).As<IDepositCalculator>();
                 builder.RegisterInstance(new FixedClock(Today)).As<IClock>();
             }));
             Client = Server.HttpClient;
+            Client.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", TokenFor(DemoUserId));
+        }
+
+        protected string TokenFor(long userId)
+        {
+            return Tokens.Issue(new UserProfile { UserId = userId, Email = "user" + userId + "@example.com", FullName = "Test User" }).Token;
+        }
+
+        /// <summary>A client without an Authorization header (dispose it).</summary>
+        protected HttpClient CreateAnonymousClient()
+        {
+            return Server.HttpClient;
         }
 
         [TearDown]

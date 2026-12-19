@@ -20,6 +20,8 @@ namespace PersonalFinance.Entities.Exceptions
         public const string BudgetNotFound = "BUDGET_NOT_FOUND";
         public const string GoalNotFound = "GOAL_NOT_FOUND";
         public const string GoalNotActive = "GOAL_NOT_ACTIVE";
+        public const string EmailAlreadyRegistered = "EMAIL_ALREADY_REGISTERED";
+        public const string UserNotFound = "USER_NOT_FOUND";
 
         public const string DuplicateValue = "DUPLICATE_VALUE";
         public const string ConstraintViolation = "CONSTRAINT_VIOLATION";
@@ -30,6 +32,10 @@ namespace PersonalFinance.Entities.Exceptions
         public const string DatabaseError = "DATABASE_ERROR";
 
         public const string Unauthorized = "UNAUTHORIZED";
+        public const string InvalidCredentials = "INVALID_CREDENTIALS";
+        public const string InvalidToken = "INVALID_TOKEN";
+        public const string TokenExpired = "TOKEN_EXPIRED";
+        public const string WeakPassword = "WEAK_PASSWORD";
         public const string InvalidRequest = "INVALID_REQUEST";
         public const string InternalError = "INTERNAL_ERROR";
         public const string RouteNotFound = "ROUTE_NOT_FOUND";
@@ -60,6 +66,9 @@ namespace PersonalFinance.Entities.Exceptions
     {
         public UnauthorizedException(string message, Exception innerException = null)
             : base(ErrorCodes.Unauthorized, message, innerException) { }
+
+        public UnauthorizedException(string errorCode, string message, Exception innerException = null)
+            : base(errorCode, message, innerException) { }
     }
 
     /// <summary>The input is invalid. HTTP 400.</summary>

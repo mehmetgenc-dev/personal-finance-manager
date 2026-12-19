@@ -29,11 +29,19 @@ namespace PersonalFinance.Entities.Interfaces
         IUnitOfWork Create();
     }
 
-    /// <summary>USERS table (read-only lookups).</summary>
+    /// <summary>PKG_USER</summary>
     public interface IUserRepository
     {
-        /// <returns>The user id, or null if no user has this e-mail address.</returns>
-        long? FindIdByEmail(string email);
+        /// <returns>The new user id.</returns>
+        long Register(string email, string fullName, string passwordHash);
+
+        /// <returns>Login data, or null if no user has this e-mail address.</returns>
+        UserCredentials FindCredentials(string email);
+
+        void RecordLogin(long userId);
+
+        /// <returns>The profile, or null if the user does not exist.</returns>
+        UserProfile GetById(long userId);
     }
 
     /// <summary>PKG_ACCOUNT</summary>

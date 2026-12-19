@@ -7,7 +7,7 @@ namespace PersonalFinance.DAL.Infrastructure
 {
     /// <summary>
     /// Converts <see cref="OracleException"/> into typed application exceptions.
-    /// Application errors (-20001 … -20015) come from PKG_ERRORS in the database.
+    /// Application errors (-20001 … -20017) come from PKG_ERRORS in the database.
     /// </summary>
     public static class OracleErrorTranslator
     {
@@ -38,6 +38,8 @@ namespace PersonalFinance.DAL.Infrastructure
                 case 20013: return new NotFoundException(ErrorCodes.BudgetNotFound, message, ex);
                 case 20014: return new NotFoundException(ErrorCodes.GoalNotFound, message, ex);
                 case 20015: return new BusinessRuleException(ErrorCodes.GoalNotActive, message, ex);
+                case 20016: return new ConflictException(ErrorCodes.EmailAlreadyRegistered, message, ex);
+                case 20017: return new NotFoundException(ErrorCodes.UserNotFound, message, ex);
 
                 // ---- Constraint violations (last line of defense) ----
                 case 1:     // ORA-00001 unique constraint violated

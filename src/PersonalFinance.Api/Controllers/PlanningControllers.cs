@@ -149,6 +149,7 @@ namespace PersonalFinance.Api.Controllers
     }
 
     /// <summary>Time deposit and savings plan calculators (no database access, no user needed).</summary>
+    [AllowAnonymous]
     [RoutePrefix("api/calculators")]
     public class CalculatorsController : ApiController
     {
@@ -175,6 +176,7 @@ namespace PersonalFinance.Api.Controllers
     }
 
     /// <summary>Liveness check.</summary>
+    [AllowAnonymous]
     [RoutePrefix("api/health")]
     public class HealthController : ApiController
     {

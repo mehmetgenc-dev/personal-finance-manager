@@ -40,43 +40,16 @@ namespace PersonalFinance.Api.Tests
             Assert.That((decimal)json[0]["creditLimit"], Is.EqualTo(40000m));
         }
 
-        // ---------- Current user (temporary, until JWT) ----------
-
         [Test]
-        public async Task NoHeader_UsesDemoUser()
-        {
-            await Client.GetAsync("/api/accounts");
-
-            Accounts.Verify(s => s.GetAll(DemoUserId, false));
-        }
-
-        [Test]
-        public async Task UserIdHeader_SelectsUser()
+        public async Task UserIdComesFromToken()
         {
             var request = new HttpRequestMessage(HttpMethod.Get, "/api/accounts?includeInactive=true");
-            request.Headers.Add("X-User-Id", "5");
+            request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", TokenFor(5));
 
             await Client.SendAsync(request);
 
             Accounts.Verify(s => s.GetAll(5, true));
-        }
-
-        [TestCase("abc")]
-        [TestCase("-1")]
-        public async Task InvalidUserIdHeader_Returns401(string header)
-        {
-            var request = new HttpRequestMessage(HttpMethod.Get, "/api/accounts");
-            request.Headers.Add("X-User-Id", header);
-
-            await AssertError(await Client.SendAsync(request), 401, ErrorCodes.Unauthorized);
-        }
-
-        [Test]
-        public async Task DemoUserMissing_Returns401()
-        {
-            Users.Setup(u => u.FindIdByEmail(It.IsAny<string>())).Returns((long?)null);
-
-            await AssertError(await Client.GetAsync("/api/accounts"), 401, ErrorCodes.Unauthorized);
+            Accounts.Verify(s => s.GetAll(DemoUserId, It.IsAny<bool>()), Times.Never);
         }
 
         // ---------- Create = 201 + Location ----------
@@ -226,7 +199,6 @@ namespace PersonalFinance.Api.Tests
 
             Assert.That((int)response.StatusCode, Is.EqualTo(200));
             Assert.That((decimal)(await ReadJson(response))["totalNetInterest"], Is.EqualTo(3353.43m));
-            Users.Verify(u => u.FindIdByEmail(It.IsAny<string>()), Times.Never);
         }
 
         // ---------- CORS ----------
@@ -237,7 +209,7 @@ namespace PersonalFinance.Api.Tests
             var request = new HttpRequestMessage(HttpMethod.Options, "/api/accounts");
             request.Headers.Add("Origin", AllowedOrigin);
             request.Headers.Add("Access-Control-Request-Method", "POST");
-            request.Headers.Add("Access-Control-Request-Headers", "content-type");
+            request.Headers.Add("Access-Control-Request-Headers", "content-type, authorization");
 
             var response = await Client.SendAsync(request);
 
@@ -259,7 +231,7 @@ namespace PersonalFinance.Api.Tests
         // ---------- Swagger ----------
 
         [Test]
-        public async Task Swagger_DocumentListsEndpointsAndUserHeader()
+        public async Task Swagger_DocumentListsEndpointsAndBearerScheme()
         {
             var response = await Client.GetAsync("/swagger/docs/v1");
             var doc = await response.Content.ReadAsStringAsync();
@@ -267,7 +239,9 @@ namespace PersonalFinance.Api.Tests
             Assert.That((int)response.StatusCode, Is.EqualTo(200));
             Assert.That(doc, Does.Contain("/api/accounts"));
             Assert.That(doc, Does.Contain("/api/calculators/time-deposit"));
-            Assert.That(doc, Does.Contain("X-User-Id"));
+            Assert.That(doc, Does.Contain("/api/auth/login"));
+            Assert.That(doc, Does.Contain("\"securityDefinitions\""));
+            Assert.That(doc, Does.Not.Contain("X-User-Id"));
         }
 
         [Test]

@@ -21,16 +21,6 @@ namespace PersonalFinance.DAL.Repositories
             _session = session ?? throw new ArgumentNullException(nameof(session));
         }
 
-        /// <summary>Command for a parameterized SQL statement (bind variables only, never concatenation).</summary>
-        protected OracleCommand Text(string sql)
-        {
-            var cmd = _session.Connection.CreateCommand();
-            cmd.CommandText = sql;
-            cmd.CommandType = CommandType.Text;
-            cmd.BindByName = true;
-            return cmd;
-        }
-
         /// <summary>Command for a PL/SQL procedure, e.g. "pkg_account.create_account".</summary>
         protected OracleCommand Procedure(string name)
         {

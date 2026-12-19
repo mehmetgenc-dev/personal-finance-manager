@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using PersonalFinance.Entities.Enums;
+using PersonalFinance.Entities.Exceptions;
 using PersonalFinance.Entities.Models;
 using PersonalFinance.Entities.Requests;
 
@@ -70,10 +71,16 @@ namespace PersonalFinance.BAL.Interfaces
         AccountStatement GetAccountStatement(long userId, long accountId, DateTime dateFrom, DateTime dateTo);
     }
 
-    public interface IUserService
+    /// <summary>Registration, login and the current user's profile.</summary>
+    public interface IAuthService
     {
-        /// <returns>The user id, or null if no user has this e-mail address.</returns>
-        long? FindIdByEmail(string email);
+        /// <exception cref="ConflictException">EMAIL_ALREADY_REGISTERED</exception>
+        UserProfile Register(RegisterRequest request);
+
+        /// <exception cref="UnauthorizedException">INVALID_CREDENTIALS (same for unknown e-mail and wrong password)</exception>
+        UserProfile Login(LoginRequest request);
+
+        UserProfile GetProfile(long userId);
     }
 
     /// <summary>Pure calculations, no database access.</summary>

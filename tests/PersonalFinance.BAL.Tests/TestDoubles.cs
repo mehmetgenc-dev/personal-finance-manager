@@ -30,6 +30,7 @@ namespace PersonalFinance.BAL.Tests
             Uow.SetupGet(u => u.Budgets).Returns(Budgets.Object);
             Uow.SetupGet(u => u.SavingsGoals).Returns(SavingsGoals.Object);
             Uow.SetupGet(u => u.Reports).Returns(Reports.Object);
+            Uow.SetupGet(u => u.Users).Returns(Users.Object);
 
             Factory.Setup(f => f.Create()).Returns(Uow.Object);
         }
@@ -43,6 +44,7 @@ namespace PersonalFinance.BAL.Tests
         public Mock<IBudgetRepository> Budgets { get; } = new Mock<IBudgetRepository>();
         public Mock<ISavingsGoalRepository> SavingsGoals { get; } = new Mock<ISavingsGoalRepository>();
         public Mock<IReportRepository> Reports { get; } = new Mock<IReportRepository>();
+        public Mock<IUserRepository> Users { get; } = new Mock<IUserRepository>();
 
         public void VerifyCommitted()
         {

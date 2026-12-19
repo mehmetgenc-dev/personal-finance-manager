@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.Http.Formatting;
@@ -14,8 +15,9 @@ using Newtonsoft.Json.Serialization;
 using Owin;
 using PersonalFinance.Api.Configuration;
 using PersonalFinance.Api.Errors;
-using PersonalFinance.Api.Infrastructure;
+using PersonalFinance.Api.Security;
 using PersonalFinance.BAL.Infrastructure;
+using PersonalFinance.BAL.Security;
 using PersonalFinance.BAL.Services;
 using PersonalFinance.DAL.Infrastructure;
 using PersonalFinance.Entities.Interfaces;
@@ -40,14 +42,16 @@ namespace PersonalFinance.Api
             Action<ContainerBuilder> overrides = null)
         {
             var config = new HttpConfiguration();
+            var container = BuildContainer(settings, overrides);
 
             config.MapHttpAttributeRoutes();
             ConfigureJson(config);
             ConfigureErrors(config);
+            ConfigureAuthentication(config, container);
             ConfigureCors(config, settings);
             ConfigureSwagger(config);
 
-            config.DependencyResolver = new AutofacWebApiDependencyResolver(BuildContainer(settings, overrides));
+            config.DependencyResolver = new AutofacWebApiDependencyResolver(container);
             config.EnsureInitialized();
 
             app.UseWebApi(config);
@@ -73,7 +77,8 @@ namespace PersonalFinance.Api
                    .AsImplementedInterfaces()
                    .SingleInstance();
 
-            builder.RegisterType<DevelopmentUserResolver>().As<IUserResolver>().SingleInstance();
+            builder.RegisterType<PasswordHasher>().As<IPasswordHasher>().SingleInstance();
+            builder.Register(_ => new JwtTokenService(settings)).As<ITokenService>().SingleInstance();
 
             overrides?.Invoke(builder);
             return builder.Build();
@@ -99,6 +104,15 @@ namespace PersonalFinance.Api
             config.Services.Add(typeof(IExceptionLogger), new TraceExceptionLogger());
             config.MessageHandlers.Add(new NotFoundHandler());
             config.IncludeErrorDetailPolicy = IncludeErrorDetailPolicy.Never;
+        }
+
+        /// <summary>
+        /// Every endpoint needs a valid access token unless it is marked [AllowAnonymous].
+        /// </summary>
+        private static void ConfigureAuthentication(HttpConfiguration config, IContainer container)
+        {
+            config.MessageHandlers.Add(new JwtAuthenticationHandler(container.Resolve<ITokenService>()));
+            config.Filters.Add(new ApiAuthorizeAttribute());
         }
 
         private static void ConfigureCors(HttpConfiguration config, ApiSettings settings)
@@ -129,31 +143,40 @@ namespace PersonalFinance.Api
                     }
 
                     c.DescribeAllEnumsAsStrings();
-                    c.OperationFilter<UserHeaderOperationFilter>();
+
+                    c.ApiKey("Bearer")
+                     .Description("JWT from POST /api/auth/login. Enter: Bearer <accessToken>")
+                     .Name("Authorization")
+                     .In("header");
+                    c.OperationFilter<AuthorizationOperationFilter>();
                 })
-                .EnableSwaggerUi("swagger/ui/{*assetPath}");
+                .EnableSwaggerUi("swagger/ui/{*assetPath}", c => c.EnableApiKeySupport("Authorization", "header"));
         }
     }
 
-    /// <summary>Documents the temporary X-User-Id header on every operation that needs a user.</summary>
-    internal sealed class UserHeaderOperationFilter : IOperationFilter
+    /// <summary>Marks operations that need a token and documents their 401 response.</summary>
+    internal sealed class AuthorizationOperationFilter : IOperationFilter
     {
         public void Apply(Operation operation, SchemaRegistry schemaRegistry, ApiDescription apiDescription)
         {
-            var controller = apiDescription.ActionDescriptor.ControllerDescriptor.ControllerType;
-            if (!typeof(Controllers.ApiControllerBase).IsAssignableFrom(controller)) return;
-
-            operation.parameters = operation.parameters ?? new System.Collections.Generic.List<Parameter>();
-            if (operation.parameters.Any(p => p.name == DevelopmentUserResolver.UserIdHeader)) return;
-
-            operation.parameters.Add(new Parameter
+            var action = apiDescription.ActionDescriptor;
+            if (action.GetCustomAttributes<AllowAnonymousAttribute>().Any()
+                || action.ControllerDescriptor.GetCustomAttributes<AllowAnonymousAttribute>().Any())
             {
-                name = DevelopmentUserResolver.UserIdHeader,
-                @in = "header",
-                type = "integer",
-                required = false,
-                description = "Temporary (until JWT): user id. Empty = demo user."
-            });
+                return;
+            }
+
+            operation.security = operation.security ?? new List<IDictionary<string, IEnumerable<string>>>();
+            operation.security.Add(new Dictionary<string, IEnumerable<string>> { { "Bearer", new string[0] } });
+
+            operation.responses = operation.responses ?? new Dictionary<string, Response>();
+            if (!operation.responses.ContainsKey("401"))
+            {
+                operation.responses["401"] = new Response
+                {
+                    description = "Missing, invalid (INVALID_TOKEN) or expired (TOKEN_EXPIRED) access token"
+                };
+            }
         }
     }
 }

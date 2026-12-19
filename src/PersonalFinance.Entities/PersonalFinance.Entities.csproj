@@ -48,7 +48,9 @@
     <Compile Include="Interfaces\RepositoryInterfaces.cs" />
     <Compile Include="Models\CalculatorModels.cs" />
     <Compile Include="Models\Models.cs" />
+    <Compile Include="Models\UserModels.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Requests\AuthRequests.cs" />
     <Compile Include="Requests\CalculatorRequests.cs" />
     <Compile Include="Requests\Requests.cs" />
   </ItemGroup>
