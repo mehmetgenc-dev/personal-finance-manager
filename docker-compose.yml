@@ -14,6 +14,9 @@ services:
       ORACLE_PASSWORD: ${ORACLE_PASSWORD}
       APP_USER: ${APP_USER}
       APP_USER_PASSWORD: ${APP_USER_PASSWORD}
+      # SYSDATE must use the same time zone as the API, otherwise "today" differs
+      # between the layers for a few hours every night (the container default is UTC).
+      TZ: ${DB_TIME_ZONE:-Europe/Istanbul}
     volumes:
       - oracle-data:/opt/oracle/oradata
       - ./database:/database:ro   # SQL scripts for install.sql (see README)
