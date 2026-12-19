@@ -10,13 +10,19 @@
 CREATE TABLE users (
     user_id      NUMBER        GENERATED ALWAYS AS IDENTITY,
     email        VARCHAR2(150) NOT NULL,
-    full_name    VARCHAR2(100) NOT NULL,
-    created_at   TIMESTAMP     DEFAULT SYSTIMESTAMP NOT NULL,
-    CONSTRAINT pk_users       PRIMARY KEY (user_id),
-    CONSTRAINT uq_users_email UNIQUE (email)
+    full_name      VARCHAR2(100) NOT NULL,
+    password_hash  VARCHAR2(200) NOT NULL,
+    last_login_at  TIMESTAMP,
+    created_at     TIMESTAMP     DEFAULT SYSTIMESTAMP NOT NULL,
+    CONSTRAINT pk_users          PRIMARY KEY (user_id),
+    CONSTRAINT uq_users_email    UNIQUE (email),
+    CONSTRAINT ck_users_email_lc CHECK (email = LOWER(email))
 );
 
 COMMENT ON TABLE users IS 'Application users';
+COMMENT ON COLUMN users.email IS 'Stored in lower case, so the unique constraint is case-insensitive';
+COMMENT ON COLUMN users.password_hash IS
+    'Salted PBKDF2 hash created by the .NET business layer: PBKDF2-SHA256$<iterations>$<salt>$<hash>. Never the password itself.';
 
 -- ------------------------------------------------------------
 -- ACCOUNTS

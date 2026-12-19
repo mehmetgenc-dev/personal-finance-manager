@@ -28,6 +28,7 @@ PROMPT ===== [3/4] PL/SQL packages =====
 @@07_pkg_budget.sql
 @@08_pkg_savings_goal.sql
 @@09_pkg_report.sql
+@@10_pkg_user.sql
 
 -- "Created with compilation errors" is only a warning in SQL*Plus,
 -- so stop explicitly if anything is invalid.
@@ -53,7 +54,7 @@ END;
 /
 
 PROMPT ===== [4/4] Seed data =====
-@@10_seed.sql
+@@11_seed.sql
 
 PROMPT
 PROMPT ===== Installation completed =====

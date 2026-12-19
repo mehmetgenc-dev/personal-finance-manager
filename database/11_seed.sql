@@ -1,5 +1,5 @@
 -- ============================================================
--- 10_seed.sql
+-- 11_seed.sql
 -- System categories + a demo user with ~4 months of realistic data.
 -- All money movements go through the packages, so balances stay
 -- consistent with the transaction history.
@@ -94,9 +94,13 @@ DECLARE
 BEGIN
     DBMS_RANDOM.SEED(42);   -- reproducible demo data
 
-    INSERT INTO users (email, full_name)
-    VALUES ('demo@example.com', 'Demo User')
-    RETURNING user_id INTO v_user_id;
+    -- Demo login: demo@example.com / Demo123!  (fake data, documented in the README).
+    -- The hash is what PasswordHasher in the business layer produces for that password.
+    pkg_user.register_user(
+        p_email         => 'demo@example.com',
+        p_full_name     => 'Demo User',
+        p_password_hash => 'PBKDF2-SHA256$210000$O/vrB3dNlbcCzacWfdiIMQ==$T8QyKv7MLZyKOyqLEEZ7qxVklcZlm1oBAvM8QjjX2DQ=',
+        o_user_id       => v_user_id);
 
     -- Accounts (opening balances dated the day before the history starts)
     pkg_account.create_account(v_user_id, 'Cash Wallet',       'CASH',        'TRY',  1500, NULL,  v_start - 1, v_cash);

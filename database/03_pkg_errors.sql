@@ -21,6 +21,8 @@ CREATE OR REPLACE PACKAGE pkg_errors AS
     c_budget_not_found       CONSTANT PLS_INTEGER := -20013;
     c_goal_not_found         CONSTANT PLS_INTEGER := -20014;
     c_goal_not_active        CONSTANT PLS_INTEGER := -20015;
+    c_email_registered       CONSTANT PLS_INTEGER := -20016;
+    c_user_not_found         CONSTANT PLS_INTEGER := -20017;
 
     -- Raises an application error and keeps the original error stack.
     PROCEDURE raise_error (

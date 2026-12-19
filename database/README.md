@@ -17,8 +17,10 @@ erDiagram
 
     USERS {
         number user_id PK
-        varchar2 email UK
+        varchar2 email UK "lower case"
         varchar2 full_name
+        varchar2 password_hash "PBKDF2, never the password"
+        timestamp last_login_at
     }
     ACCOUNTS {
         number account_id PK
@@ -89,6 +91,7 @@ erDiagram
 | `PKG_BUDGET` | Monthly budgets (upsert with `MERGE`) and usage status |
 | `PKG_SAVINGS_GOAL` | Savings goals, contributions and monthly saving needed |
 | `PKG_REPORT` | Dashboard, monthly summary, category breakdown, account statement |
+| `PKG_USER` | Registration, login data (password hash), last login, profile |
 
 ## Error Codes
 
@@ -109,6 +112,8 @@ erDiagram
 | -20013 | `c_budget_not_found` | Budget does not exist |
 | -20014 | `c_goal_not_found` | Savings goal does not exist |
 | -20015 | `c_goal_not_active` | Savings goal is completed or cancelled |
+| -20016 | `c_email_registered` | E-mail address is already registered |
+| -20017 | `c_user_not_found` | User does not exist |
 
 ## Scripts
 
@@ -117,8 +122,9 @@ erDiagram
 | `install.sql` | Runs everything below in order and checks for compilation errors |
 | `01_tables.sql` | Tables, constraints, indexes, sequence |
 | `02_audit.sql` | Audit triggers |
-| `03`–`09_pkg_*.sql` | PL/SQL packages |
-| `10_seed.sql` | System categories + demo user with ~4 months of data |
+| `03`–`10_pkg_*.sql` | PL/SQL packages |
+| `11_seed.sql` | System categories + demo user (`demo@example.com` / `Demo123!`) with ~4 months of data |
+| `migrations/001_user_authentication.sql` | Upgrades a database installed before login support |
 | `99_drop_all.sql` | Drops all objects (reset) |
 | `00_smoke_test.sql` | Connection check |
 

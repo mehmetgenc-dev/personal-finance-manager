@@ -24,7 +24,7 @@ DECLARE
 BEGIN
     FOR p IN (SELECT column_value AS name
                 FROM TABLE(sys.odcivarchar2list(
-                     'PKG_REPORT', 'PKG_SAVINGS_GOAL', 'PKG_BUDGET', 'PKG_TRANSACTION',
+                     'PKG_USER', 'PKG_REPORT', 'PKG_SAVINGS_GOAL', 'PKG_BUDGET', 'PKG_TRANSACTION',
                      'PKG_ACCOUNT', 'PKG_CATEGORY', 'PKG_ERRORS')))
     LOOP
         drop_object('DROP PACKAGE ' || p.name);
