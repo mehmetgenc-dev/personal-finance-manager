@@ -69,6 +69,7 @@ namespace PersonalFinance.DAL.Infrastructure
                 case 12543: // destination host unreachable
                 case 3113:  // end-of-file on communication channel
                 case 3135:  // connection lost contact
+                case 50201: // ODP.NET 23+: wraps network errors such as ORA-12541
                     return new DataAccessException(ErrorCodes.DatabaseUnavailable,
                         "The database is unavailable or the credentials are invalid.", ex);
 
